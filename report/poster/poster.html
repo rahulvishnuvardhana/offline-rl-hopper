@@ -108,6 +108,11 @@ main { padding: var(--gap) var(--pad); display: grid; gap: 64px; min-height: 0;
 .who p { font-size: 27px; line-height: 1.35; color: var(--ink-2); }
 .same { font-size: 28px; color: var(--ink-2); }
 .same b { color: var(--signal); }
+.rlf { background: var(--inset); border-radius: 12px; padding: 10px 24px 12px; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 3px 20px; align-items: baseline; }
+.rlf .hd { grid-column: 1 / -1; font: 500 22px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.rlf .k { font: 600 22px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--signal); }
+.rlf .t { font-size: 24px; line-height: 1.32; color: var(--ink-2); }
+.rlf .t .m { font: 500 23px/1.3 var(--mono); color: var(--ink); white-space: nowrap; }
 ul.h { list-style: none; display: grid; gap: 16px; }
 ul.h li { display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: baseline; font-size: 30px; }
 ul.h b.tag { font: 700 44px/1 var(--display); color: var(--signal); }
@@ -166,10 +171,10 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
 <header>
   <div class="top">
     <div>
-      <div class="eyebrow">CS 5180 Reinforcement Learning &middot; Final project &middot; Northeastern University</div>
+      <div class="eyebrow">CS 5180 Reinforcement Learning and Sequential Decision Making &middot; Fall 2026</div>
       <h1>How much <em>expert data</em> does offline RL need?</h1>
       <div class="sub">Behavior cloning vs. Implicit Q-Learning on mixed-quality Hopper datasets</div>
-      <div class="by">Rahul Vishnuvardhana &middot; Khoury College of Computer Sciences</div>
+      <div class="by">Rahul Vishnuvardhana &middot; Northeastern University</div>
     </div>
     <div class="result">
       <span class="k">Score with 5% expert data (expert = 100)</span>
@@ -183,7 +188,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
     <div class="step"><span class="no">1</span><div class="t"><span>Setup</span><b>A robot learns only from recordings</b></div></div>
     <div class="step"><span class="no">2</span><div class="t"><span>The bet</span><b>A value-based learner should use rare expert data</b></div></div>
     <div class="step"><span class="no">3</span><div class="t"><span>What happened</span><b>It collapsed; plain imitation held steady</b></div></div>
-    <div class="step"><span class="no">4</span><div class="t"><span>Why</span><b>Imitation rarely falls; IQL locks onto one move</b></div></div>
+    <div class="step"><span class="no">4</span><div class="t"><span>Why</span><b>BC rarely falls; IQL may lock onto one move</b></div></div>
     <div class="step"><span class="no">5</span><div class="t"><span>Verdict</span><b>The bet failed; fix IQL's policy step next</b></div></div>
   </div>
 </header>
@@ -212,6 +217,13 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
       <div class="who q"><h3 class="iql">Implicit Q-Learning</h3><div class="eq">weight e<sup>&beta;A(s,a)</sup></div><p>Copies moves with higher learned value more (&beta; = 3, &tau; = 0.7, weights clipped at 100).</p></div>
     </div>
     <p class="same">Same network, data and 300k steps: <b>BC is IQL with &beta; = 0</b>, so any gap comes from the value weighting.</p>
+    <div class="rlf" aria-label="RL formulation">
+      <span class="hd">RL formulation (Sutton &amp; Barto)</span>
+      <span class="k">MDP</span><span class="t"><span class="m">s &isin; &#8477;<sup>11</sup></span> height, angles, velocities &middot; <span class="m">a &isin; [&minus;1, 1]<sup>3</sup></span> torques &middot; <span class="m">r = v<sub>x</sub> + 1 &minus; 10<sup>&minus;3</sup>&#8214;a&#8214;<sup>2</sup></span> &middot; <span class="m">&gamma; = 0.99</span> &middot; a fall is terminal</span>
+      <span class="k">Critic</span><span class="t">TD target <span class="m">Q(s,a) &larr; r + &gamma;(1&minus;d)V(s&prime;)</span>; <i>V</i> is a &tau;-expectile of <i>Q</i> over <b>dataset actions only</b>: &tau; = 0.5 is SARSA-like, &tau; &rarr; 1 nears Q-learning's max, never on unseen actions.</span>
+      <span class="k">Actor</span><span class="t"><span class="m">max e<sup>&beta;A</sup> log &pi;(a | s)</span>: soft policy improvement; &beta; = 0 is BC.</span>
+      <span class="k">Why hard</span><span class="t">No exploration; approximation + bootstrapping + off-policy = <b>deadly triad</b> (S&amp;B 11.3).</span>
+    </div>
     <ul class="h">
       <li><b class="tag">H1</b><span>BC's score rises with <i>p</i>.</span></li>
       <li><b class="tag">H2</b><span>IQL reaches near-expert (90) at a much lower <i>p</i> than BC.</span></li>
@@ -247,7 +259,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
 
   <div class="lane">
   <section class="act spread">
-    <div class="ah"><span class="no">4</span><span class="lab">Why</span><h2>BC rarely falls. IQL locks onto the expert's first move, then can't follow the gait.</h2></div>
+    <div class="ah"><span class="no">4</span><span class="lab">Why</span><h2>BC rarely falls. Post hoc: IQL may lock onto the expert's first move, then lose the gait.</h2></div>
     <div class="reasons">
       <div class="reason a"><div class="fig bc">66% &rarr; 0%<small>falls: weak data vs. BC below 100% expert</small></div><h3>Imitation is hard to beat here</h3><p>BC's deterministic action rarely falls; when it doesn't fall, it returns what the data does. So it scores 82 on 42.7-point data.</p></div>
       <div class="reason b"><div class="fig iql">48 of 49<small>expert first steps hit the weight clip at 5%</small></div><span class="flag">Post hoc &middot; few runs</span><h3>First-move lock-in</h3><p>IQL copies the expert's first move (advantage about 10 vs. &minus;0.8) but has only 49 episodes to learn the rest. Given BC's first move, it rises from about 0.4 to 71 to 83 (3 runs).</p></div>
@@ -255,7 +267,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
     </div>
   </section>
   <section class="act spread">
-    <div class="ah"><span class="no">5</span><span class="lab">Verdict</span><h2>The bet failed: IQL never scored above BC. Next, fix IQL's policy step.</h2></div>
+    <div class="ah"><span class="no">5</span><span class="lab">Verdict</span><h2>The bet failed: no IQL cell mean beat BC. Next, fix IQL's policy step.</h2></div>
     <div class="verdicts">
       <div class="v"><span class="h">H1</span><div class="c"><span>BC rises, as a step at 100%.</span><small>+23.2, all 5 seeds, P = 0.031</small></div><span class="pill ok">Supported</span></div>
       <div class="v"><span class="h">H2</span><div class="c"><span>Both reach 90 only at 100%.</span><small>IQL &minus;5.7 there, all 5 seeds</small></div><span class="pill no">Not supported</span></div>
@@ -264,7 +276,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
     <div><svg viewBox="0 0 1000 350" width="100%" role="img" aria-label="IQL score by expectile tau at 5% and 50% expert share" xmlns="http://www.w3.org/2000/svg"><text x="70.0" y="271.5" font-size="24" text-anchor="end" fill="#7d8a9a" font-weight="400" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">0</text><text x="70.0" y="168.0" font-size="24" text-anchor="end" fill="#7d8a9a" font-weight="400" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">50</text><text x="70.0" y="64.4" font-size="24" text-anchor="end" fill="#7d8a9a" font-weight="400" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">100</text><line x1="86.0" y1="76.7" x2="980.0" y2="76.7" stroke="#7d8a9a" stroke-width="3" stroke-linecap="butt" opacity="1.0" stroke-dasharray="12 9"/><text x="309.5" y="334.0" font-size="26" text-anchor="middle" fill="#e9eef5" font-weight="500" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">5% expert</text><circle cx="173.4" cy="226.3" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="204.8" cy="262.4" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="201.1" cy="161.6" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="178.7" cy="244.6" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="189.3" cy="262.5" r="7" fill="#7d4dbe" opacity="0.45"/><line x1="189.5" y1="283.4" x2="189.5" y2="179.5" stroke="#7d4dbe" stroke-width="4" stroke-linecap="butt" opacity="1.0"/><line x1="189.5" y1="258.9" x2="189.5" y2="194.7" stroke="#7d4dbe" stroke-width="12" stroke-linecap="butt" opacity="1.0"/><rect x="176.5" y="218.5" width="26" height="26" fill="#7d4dbe" stroke="#121a24" stroke-width="4" transform="rotate(45 189.5 231.5)"/><circle cx="307.3" cy="233.8" r="7" fill="#d02940" opacity="0.45"/><circle cx="316.2" cy="258.8" r="7" fill="#d02940" opacity="0.45"/><circle cx="322.2" cy="228.2" r="7" fill="#d02940" opacity="0.45"/><circle cx="291.6" cy="262.6" r="7" fill="#d02940" opacity="0.45"/><circle cx="288.7" cy="262.5" r="7" fill="#d02940" opacity="0.45"/><line x1="309.5" y1="270.0" x2="309.5" y2="228.3" stroke="#d02940" stroke-width="4" stroke-linecap="butt" opacity="1.0"/><line x1="309.5" y1="261.8" x2="309.5" y2="236.2" stroke="#d02940" stroke-width="12" stroke-linecap="butt" opacity="1.0"/><rect x="296.5" y="236.2" width="26" height="26" fill="#d02940" stroke="#121a24" stroke-width="4" transform="rotate(45 309.5 249.2)"/><circle cx="444.3" cy="245.6" r="7" fill="#c68427" opacity="0.45"/><circle cx="426.5" cy="250.9" r="7" fill="#c68427" opacity="0.45"/><circle cx="441.0" cy="262.5" r="7" fill="#c68427" opacity="0.45"/><circle cx="407.6" cy="262.6" r="7" fill="#c68427" opacity="0.45"/><circle cx="427.1" cy="261.3" r="7" fill="#c68427" opacity="0.45"/><line x1="429.5" y1="266.4" x2="429.5" y2="246.8" stroke="#c68427" stroke-width="4" stroke-linecap="butt" opacity="1.0"/><line x1="429.5" y1="262.3" x2="429.5" y2="250.0" stroke="#c68427" stroke-width="12" stroke-linecap="butt" opacity="1.0"/><rect x="416.5" y="243.6" width="26" height="26" fill="#c68427" stroke="#121a24" stroke-width="4" transform="rotate(45 429.5 256.6)"/><text x="756.5" y="334.0" font-size="26" text-anchor="middle" fill="#e9eef5" font-weight="500" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">50% expert</text><circle cx="646.2" cy="215.9" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="624.6" cy="208.5" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="656.1" cy="175.4" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="654.2" cy="214.0" r="7" fill="#7d4dbe" opacity="0.45"/><circle cx="615.8" cy="188.8" r="7" fill="#7d4dbe" opacity="0.45"/><line x1="636.5" y1="222.5" x2="636.5" y2="178.5" stroke="#7d4dbe" stroke-width="4" stroke-linecap="butt" opacity="1.0"/><line x1="636.5" y1="213.7" x2="636.5" y2="185.8" stroke="#7d4dbe" stroke-width="12" stroke-linecap="butt" opacity="1.0"/><rect x="623.5" y="187.5" width="26" height="26" fill="#7d4dbe" stroke="#121a24" stroke-width="4" transform="rotate(45 636.5 200.5)"/><circle cx="735.6" cy="106.8" r="7" fill="#d02940" opacity="0.45"/><circle cx="758.3" cy="158.8" r="7" fill="#d02940" opacity="0.45"/><circle cx="775.8" cy="213.1" r="7" fill="#d02940" opacity="0.45"/><circle cx="751.3" cy="140.9" r="7" fill="#d02940" opacity="0.45"/><circle cx="744.0" cy="136.2" r="7" fill="#d02940" opacity="0.45"/><line x1="756.5" y1="200.0" x2="756.5" y2="102.3" stroke="#d02940" stroke-width="4" stroke-linecap="butt" opacity="1.0"/><line x1="756.5" y1="184.2" x2="756.5" y2="124.0" stroke="#d02940" stroke-width="12" stroke-linecap="butt" opacity="1.0"/><rect x="743.5" y="138.2" width="26" height="26" fill="#d02940" stroke="#121a24" stroke-width="4" transform="rotate(45 756.5 151.2)"/><circle cx="873.1" cy="107.6" r="7" fill="#c68427" opacity="0.45"/><circle cx="855.8" cy="150.2" r="7" fill="#c68427" opacity="0.45"/><circle cx="864.3" cy="157.9" r="7" fill="#c68427" opacity="0.45"/><circle cx="873.8" cy="152.9" r="7" fill="#c68427" opacity="0.45"/><circle cx="876.3" cy="197.1" r="7" fill="#c68427" opacity="0.45"/><line x1="876.5" y1="192.6" x2="876.5" y2="113.7" stroke="#c68427" stroke-width="4" stroke-linecap="butt" opacity="1.0"/><line x1="876.5" y1="178.9" x2="876.5" y2="126.1" stroke="#c68427" stroke-width="12" stroke-linecap="butt" opacity="1.0"/><rect x="863.5" y="140.1" width="26" height="26" fill="#c68427" stroke="#121a24" stroke-width="4" transform="rotate(45 876.5 153.1)"/><rect x="95.0" y="15.0" width="22" height="22" fill="#7d4dbe" stroke="#121a24" stroke-width="4" transform="rotate(45 106.0 26.0)"/><text x="130.0" y="35.0" font-size="26" text-anchor="start" fill="#b3bfcd" font-weight="400" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">τ = 0.5</text><rect x="345.0" y="15.0" width="22" height="22" fill="#d02940" stroke="#121a24" stroke-width="4" transform="rotate(45 356.0 26.0)"/><text x="380.0" y="35.0" font-size="26" text-anchor="start" fill="#b3bfcd" font-weight="400" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">τ = 0.7</text><rect x="595.0" y="15.0" width="22" height="22" fill="#c68427" stroke="#121a24" stroke-width="4" transform="rotate(45 606.0 26.0)"/><text x="630.0" y="35.0" font-size="26" text-anchor="start" fill="#b3bfcd" font-weight="400" font-family="'IBM Plex Mono', 'IBM Plex Sans', Consolas, monospace">τ = 0.9</text></svg></div>
     <div class="next">
       <div><h3>Limits</h3><ul><li>One robot, one dataset pair; the weak data is strong (BC scores 82 on it).</li><li>Standard IQL settings, 300k steps; 5 seeds per test.</li></ul></div>
-      <div><h3 class="go">Next</h3><ul><li>Keep IQL's critic, change extraction (DDPG+BC, weight floor or clip); add filtered BC.</li><li>A win = 5+ points over BC on every seed at 20% and 50%.</li></ul></div>
+      <div><h3 class="go">Next</h3><ul><li>Keep IQL's critic, change extraction (DDPG+BC, weight floor or clip); add filtered BC.</li><li>A win = mean 5+ points over BC, every seed ahead, at 20% and 50%.</li></ul></div>
     </div>
   </section>
   </div>

@@ -37,10 +37,10 @@ Everything else is identical, so any difference between the two comes from that 
 Before running anything, we wrote down three predictions and an exact test for each ([pre-registration](preregistration.md)). Every setting was trained 5 times from different random starts; a prediction counts as confirmed only if all 5 agree.
 
 - **H1** BC improves as the expert share grows.
-- **H2** IQL reaches expert-level play (score 90) with a much smaller expert share than BC.
-- **H3** IQL's "pickiness" setting (τ) matters more when expert examples are rare (5%) than when they are common (50%).
+- **H2** IQL reaches near-expert play (score 90) with a much smaller expert share than BC.
+- **H3** Raising IQL's "pickiness" setting (τ) helps it more when expert examples are rare (5%) than when they are common (50%).
 
-All 70 runs used the same code on identical computers (Northeastern's Explorer cluster): 3 hours in total, with no failed runs.
+All 70 runs used the same code on identical computers (Northeastern's Explorer cluster): about 3 hours of wall-clock time (195 CPU-hours), with no failed runs.
 
 ## 4. Result: expert data helps BC only at 100%, and IQL breaks down
 
@@ -76,8 +76,8 @@ The interactive [story page](https://rahulvishnuvardhana.github.io/offline-rl-ho
 | | Prediction | Per-run differences | Verdict |
 |---|---|---|---|
 | **H1** | BC improves as the expert share grows. | BC(100%) minus BC(0%): +23.2, +21.3, +24.1, +23.0, +24.4; mean +23.2, P = 0.031 | **Confirmed** |
-| **H2** | IQL reaches expert level (90) with a much smaller expert share than BC. | IQL minus BC at 100%: −4.4, −0.1, −2.2, −19.4, −2.3; mean −5.7 | **Did not hold** |
-| **H3** | IQL's pickiness setting (τ) matters more when expert examples are rare. | contrast per run: −61.6, −22.6, −57.2, −38.2, +4.6; mean −35.0, P = 0.969 | **Not enough evidence** |
+| **H2** | IQL reaches near-expert level (90) with a much smaller expert share than BC. | IQL minus BC at 100%: −4.4, −0.1, −2.2, −19.4, −2.3; mean −5.7 | **Did not hold** |
+| **H3** | Raising IQL's pickiness setting (τ) helps more when expert examples are rare. | contrast per run: −61.6, −22.6, −57.2, −38.2, +4.6; mean −35.0, P = 0.969 | **Not enough evidence** |
 
 **H1.** BC scored higher with 100% expert data than with none on all 5 runs (82.2 to 105.4 on average). The rise comes only at the end: up to a 50% share, BC stays at about 82.
 
@@ -99,7 +99,7 @@ The rule, fixed in advance, needs all 5 runs to agree before calling a result in
 ## 8. Limitations
 
 - One robot and one pair of recordings. The weak recordings are good enough that copying them scores 82, which makes copying hard to beat.
-- IQL used standard settings, not tuned for mixed data. Why it breaks down was not part of the pre-registered tests. A check after the results, on a few runs, suggests a candidate reason, not a finding: with 5% expert data, IQL copies the expert's first move and then cannot keep up the expert's hopping pattern; with 20% or more, it follows that pattern less closely than BC does.
+- IQL used standard settings, not tuned for mixed data. Why it breaks down was not part of the pre-registered tests. A check after the results, on a few runs, suggests a candidate reason, not a finding: with 5% expert data, IQL copies the expert's first move and then falls in states that few expert episodes cover; with 20% or more, it follows that pattern less closely than BC does.
 - Two IQL settings were still changing at the end of training, but not because they were still learning: by then the learning rate was below 2% of its starting value. Their scores jump between checkpoints, which points to fragile late policies. Whether longer training would change the results was not tested.
 - IQL was checked against a reference implementation, but both used the same data preparation.
 

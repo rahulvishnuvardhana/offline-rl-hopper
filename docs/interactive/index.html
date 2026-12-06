@@ -194,7 +194,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule);
 <main>
 <header class="hero">
   <div class="text">
-    <span class="eyebrow">CS 5180 Reinforcement Learning &middot; Final project</span>
+    <span class="eyebrow">CS 5180 Reinforcement Learning &middot; Fall 2026</span>
     <h1>Can a robot learn from mixed-quality examples?</h1>
     <p class="lede">A simulated one-legged robot learns to hop by studying recorded examples, not by practising. Most examples come from a weak performer; a few come from an expert. We compared two learning methods to see how many expert examples each one needs.</p>
     <p class="num" style="color:var(--ink-3);font-size:.85rem">70 training runs &middot; 5 repeats per setting &middot; results of 24 Nov 2026</p>
@@ -240,10 +240,10 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule);
     <p>Before running anything, we wrote down three predictions and an exact test for each. Every setting was trained 5 times from different random starts; a prediction counts as confirmed only if all 5 agree.</p>
     <ul class="plain">
       <li><b>H1</b> BC improves as the expert share grows.</li>
-      <li><b>H2</b> IQL reaches expert-level play (score 90) with a much smaller expert share than BC.</li>
-      <li><b>H3</b> IQL's &ldquo;pickiness&rdquo; setting (&tau;) matters more when expert examples are rare (5%) than when they are common (50%).</li>
+      <li><b>H2</b> IQL reaches near-expert play (score 90) with a much smaller expert share than BC.</li>
+      <li><b>H3</b> Raising IQL's &ldquo;pickiness&rdquo; setting (&tau;) helps it more when expert examples are rare (5%) than when they are common (50%).</li>
     </ul>
-    <p>All 70 runs used the same code on identical computers (Northeastern's Explorer cluster): 3 hours in total, with no failed runs.</p>
+    <p>All 70 runs used the same code on identical computers (Northeastern's Explorer cluster): about 3 hours of wall-clock time (195 CPU-hours), with no failed runs.</p>
   </div>
 </section>
 
@@ -314,8 +314,8 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule);
   <div class="tape"><span class="mark">7 &middot; Verdict</span><h2>What the predictions show</h2></div>
   <div class="verdicts">
     <div class="verdict"><span class="h">H1</span><div class="claim"><span>BC improves as the expert share grows.</span><small id="h1d"></small><details class="why"><summary>Why?</summary><p>BC scored higher with 100% expert data than with none on all 5 runs (82.2 to 105.4 on average). The rise comes only at the end: up to a 50% share, BC stays at about 82.</p></details></div><span class="pill ok">Confirmed</span></div>
-    <div class="verdict"><span class="h">H2</span><div class="claim"><span>IQL reaches expert level (90) with a much smaller expert share than BC.</span><small id="h2d"></small><details class="why"><summary>Why?</summary><p>The data went against it. Both methods reach 90 only at 100% expert data, and even there IQL is 5.7 points behind BC, on all 5 runs. At every share in between, IQL is far worse.</p><div class="mini"><table><thead><tr><th>Expert share</th><th>0%</th><th>5%</th><th>20%</th><th>50%</th><th>100%</th></tr></thead><tbody><tr><td>BC</td><td>82.2</td><td>82.2</td><td>82.2</td><td>82.1</td><td><b>105.4</b></td></tr><tr><td>IQL</td><td>82.0</td><td>6.7</td><td>28.0</td><td>54.1</td><td><b>99.7</b></td></tr></tbody></table></div></details></div><span class="pill no">Did not hold</span></div>
-    <div class="verdict"><span class="h">H3</span><div class="claim"><span>IQL&rsquo;s pickiness setting (&tau;) matters more when expert examples are rare.</span><small id="h3d"></small><details class="why"><summary>Why?</summary><p>On average the data points the opposite way: raising &tau; from 0.5 to 0.9 hurt at a 5% share and helped at 50%.</p><div class="mini"><table><thead><tr><th>Expert share</th><th>&tau; 0.5</th><th>&tau; 0.9</th><th>Effect of raising &tau;</th></tr></thead><tbody><tr><td>5%</td><td>15.3</td><td>3.2</td><td><b>&minus;12.1</b> (hurt)</td></tr><tr><td>50%</td><td>30.2</td><td>53.1</td><td><b>+22.9</b> (helped)</td></tr></tbody></table></div><p>The rule, fixed in advance, needs all 5 runs to agree before calling a result in either direction. Four runs pointed the opposite way and one went the predicted way, so the test cannot rule out chance. With 5 runs, all 5 lining up by luck happens 1 time in 32 (about 3%); allowing one exception would raise that to about 19%.</p></details></div><span class="pill warn">Not enough evidence</span></div>
+    <div class="verdict"><span class="h">H2</span><div class="claim"><span>IQL reaches near-expert level (90) with a much smaller expert share than BC.</span><small id="h2d"></small><details class="why"><summary>Why?</summary><p>The data went against it. Both methods reach 90 only at 100% expert data, and even there IQL is 5.7 points behind BC, on all 5 runs. At every share in between, IQL is far worse.</p><div class="mini"><table><thead><tr><th>Expert share</th><th>0%</th><th>5%</th><th>20%</th><th>50%</th><th>100%</th></tr></thead><tbody><tr><td>BC</td><td>82.2</td><td>82.2</td><td>82.2</td><td>82.1</td><td><b>105.4</b></td></tr><tr><td>IQL</td><td>82.0</td><td>6.7</td><td>28.0</td><td>54.1</td><td><b>99.7</b></td></tr></tbody></table></div></details></div><span class="pill no">Did not hold</span></div>
+    <div class="verdict"><span class="h">H3</span><div class="claim"><span>Raising IQL&rsquo;s pickiness setting (&tau;) helps more when expert examples are rare.</span><small id="h3d"></small><details class="why"><summary>Why?</summary><p>On average the data points the opposite way: raising &tau; from 0.5 to 0.9 hurt at a 5% share and helped at 50%.</p><div class="mini"><table><thead><tr><th>Expert share</th><th>&tau; 0.5</th><th>&tau; 0.9</th><th>Effect of raising &tau;</th></tr></thead><tbody><tr><td>5%</td><td>15.3</td><td>3.2</td><td><b>&minus;12.1</b> (hurt)</td></tr><tr><td>50%</td><td>30.2</td><td>53.1</td><td><b>+22.9</b> (helped)</td></tr></tbody></table></div><p>The rule, fixed in advance, needs all 5 runs to agree before calling a result in either direction. Four runs pointed the opposite way and one went the predicted way, so the test cannot rule out chance. With 5 runs, all 5 lining up by luck happens 1 time in 32 (about 3%); allowing one exception would raise that to about 19%.</p></details></div><span class="pill warn">Not enough evidence</span></div>
   </div>
   <figure>
     <div class="legend"><span><i class="swatch" style="background:var(--iql-lo)"></i>&tau; = 0.5</span><span><i class="swatch" style="background:var(--iql)"></i>&tau; = 0.7</span><span><i class="swatch" style="background:var(--iql-hi)"></i>&tau; = 0.9</span></div>
@@ -330,7 +330,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--rule);
   <div class="col">
     <ul class="plain">
       <li>One robot and one pair of recordings. The weak recordings are good enough that copying them scores 82, which makes copying hard to beat.</li>
-      <li>IQL used standard settings, not tuned for mixed data. Why it breaks down was not part of the pre-registered tests. A check after the results, on a few runs, suggests a candidate reason, not a finding: with 5% expert data, IQL copies the expert's first move and then cannot keep up the expert's hopping pattern; with 20% or more, it follows that pattern less closely than BC does.</li>
+      <li>IQL used standard settings, not tuned for mixed data. Why it breaks down was not part of the pre-registered tests. A check after the results, on a few runs, suggests a candidate reason, not a finding: with 5% expert data, IQL copies the expert's first move and then falls in states that few expert episodes cover; with 20% or more, it follows that pattern less closely than BC does.</li>
       <li>Two IQL settings were still changing at the end of training, but not because they were still learning: by then the learning rate was below 2% of its starting value. Their scores jump between checkpoints, which points to fragile late policies. Whether longer training would change the results was not tested.</li>
       <li>IQL was checked against a reference implementation, but both used the same data preparation.</li>
     </ul>
