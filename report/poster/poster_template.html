@@ -108,6 +108,11 @@ main { padding: var(--gap) var(--pad); display: grid; gap: 64px; min-height: 0;
 .who p { font-size: 27px; line-height: 1.35; color: var(--ink-2); }
 .same { font-size: 28px; color: var(--ink-2); }
 .same b { color: var(--signal); }
+.rlf { background: var(--inset); border-radius: 12px; padding: 10px 24px 12px; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 3px 20px; align-items: baseline; }
+.rlf .hd { grid-column: 1 / -1; font: 500 22px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.rlf .k { font: 600 22px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--signal); }
+.rlf .t { font-size: 24px; line-height: 1.32; color: var(--ink-2); }
+.rlf .t .m { font: 500 23px/1.3 var(--mono); color: var(--ink); white-space: nowrap; }
 ul.h { list-style: none; display: grid; gap: 16px; }
 ul.h li { display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: baseline; font-size: 30px; }
 ul.h b.tag { font: 700 44px/1 var(--display); color: var(--signal); }
@@ -166,10 +171,10 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
 <header>
   <div class="top">
     <div>
-      <div class="eyebrow">CS 5180 Reinforcement Learning &middot; Final project &middot; Northeastern University</div>
+      <div class="eyebrow">CS 5180 Reinforcement Learning and Sequential Decision Making &middot; Fall 2026</div>
       <h1>How much <em>expert data</em> does offline RL need?</h1>
       <div class="sub">Behavior cloning vs. Implicit Q-Learning on mixed-quality Hopper datasets</div>
-      <div class="by">Rahul Vishnuvardhana &middot; Khoury College of Computer Sciences</div>
+      <div class="by">Rahul Vishnuvardhana &middot; Northeastern University</div>
     </div>
     <div class="result">
       <span class="k">Score with 5% expert data (expert = 100)</span>
@@ -182,7 +187,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
     <div class="step"><span class="no">1</span><div class="t"><span>Setup</span><b>A robot learns only from recordings</b></div></div>
     <div class="step"><span class="no">2</span><div class="t"><span>The bet</span><b>A value-based learner should use rare expert data</b></div></div>
     <div class="step"><span class="no">3</span><div class="t"><span>What happened</span><b>It collapsed; plain imitation held steady</b></div></div>
-    <div class="step"><span class="no">4</span><div class="t"><span>Why</span><b>Imitation rarely falls; IQL locks onto one move</b></div></div>
+    <div class="step"><span class="no">4</span><div class="t"><span>Why</span><b>BC rarely falls; IQL may lock onto one move</b></div></div>
     <div class="step"><span class="no">5</span><div class="t"><span>Verdict</span><b>The bet failed; fix IQL's policy step next</b></div></div>
   </div>
 </header>
@@ -211,6 +216,13 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
       <div class="who q"><h3 class="iql">Implicit Q-Learning</h3><div class="eq">weight e<sup>&beta;A(s,a)</sup></div><p>Copies moves with higher learned value more (&beta; = 3, &tau; = 0.7, weights clipped at 100).</p></div>
     </div>
     <p class="same">Same network, data and 300k steps: <b>BC is IQL with &beta; = 0</b>, so any gap comes from the value weighting.</p>
+    <div class="rlf" aria-label="RL formulation">
+      <span class="hd">RL formulation (Sutton &amp; Barto)</span>
+      <span class="k">MDP</span><span class="t"><span class="m">s &isin; &#8477;<sup>11</sup></span> height, angles, velocities &middot; <span class="m">a &isin; [&minus;1, 1]<sup>3</sup></span> torques &middot; <span class="m">r = v<sub>x</sub> + 1 &minus; 10<sup>&minus;3</sup>&#8214;a&#8214;<sup>2</sup></span> &middot; <span class="m">&gamma; = 0.99</span> &middot; a fall is terminal</span>
+      <span class="k">Critic</span><span class="t">TD target <span class="m">Q(s,a) &larr; r + &gamma;(1&minus;d)V(s&prime;)</span>; <i>V</i> is a &tau;-expectile of <i>Q</i> over <b>dataset actions only</b>: &tau; = 0.5 is SARSA-like, &tau; &rarr; 1 nears Q-learning's max, never on unseen actions.</span>
+      <span class="k">Actor</span><span class="t"><span class="m">max e<sup>&beta;A</sup> log &pi;(a | s)</span>: soft policy improvement; &beta; = 0 is BC.</span>
+      <span class="k">Why hard</span><span class="t">No exploration; approximation + bootstrapping + off-policy = <b>deadly triad</b> (S&amp;B 11.3).</span>
+    </div>
     <ul class="h">
       <li><b class="tag">H1</b><span>BC's score rises with <i>p</i>.</span></li>
       <li><b class="tag">H2</b><span>IQL reaches near-expert (90) at a much lower <i>p</i> than BC.</span></li>
@@ -246,7 +258,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
 
   <div class="lane">
   <section class="act spread">
-    <div class="ah"><span class="no">4</span><span class="lab">Why</span><h2>BC rarely falls. IQL locks onto the expert's first move, then can't follow the gait.</h2></div>
+    <div class="ah"><span class="no">4</span><span class="lab">Why</span><h2>BC rarely falls. Post hoc: IQL may lock onto the expert's first move, then lose the gait.</h2></div>
     <div class="reasons">
       <div class="reason a"><div class="fig bc">66% &rarr; 0%<small>falls: weak data vs. BC below 100% expert</small></div><h3>Imitation is hard to beat here</h3><p>BC's deterministic action rarely falls; when it doesn't fall, it returns what the data does. So it scores 82 on 42.7-point data.</p></div>
       <div class="reason b"><div class="fig iql">48 of 49<small>expert first steps hit the weight clip at 5%</small></div><span class="flag">Post hoc &middot; few runs</span><h3>First-move lock-in</h3><p>IQL copies the expert's first move (advantage about 10 vs. &minus;0.8) but has only 49 episodes to learn the rest. Given BC's first move, it rises from about 0.4 to 71 to 83 (3 runs).</p></div>
@@ -254,7 +266,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
     </div>
   </section>
   <section class="act spread">
-    <div class="ah"><span class="no">5</span><span class="lab">Verdict</span><h2>The bet failed: IQL never scored above BC. Next, fix IQL's policy step.</h2></div>
+    <div class="ah"><span class="no">5</span><span class="lab">Verdict</span><h2>The bet failed: no IQL cell mean beat BC. Next, fix IQL's policy step.</h2></div>
     <div class="verdicts">
       <div class="v"><span class="h">H1</span><div class="c"><span>BC rises, as a step at 100%.</span><small>+23.2, all 5 seeds, P = 0.031</small></div><span class="pill ok">Supported</span></div>
       <div class="v"><span class="h">H2</span><div class="c"><span>Both reach 90 only at 100%.</span><small>IQL &minus;5.7 there, all 5 seeds</small></div><span class="pill no">Not supported</span></div>
@@ -263,7 +275,7 @@ footer { padding: 0 var(--pad) 44px; display: flex; justify-content: space-betwe
     <div>{tau_chart}</div>
     <div class="next">
       <div><h3>Limits</h3><ul><li>One robot, one dataset pair; the weak data is strong (BC scores 82 on it).</li><li>Standard IQL settings, 300k steps; 5 seeds per test.</li></ul></div>
-      <div><h3 class="go">Next</h3><ul><li>Keep IQL's critic, change extraction (DDPG+BC, weight floor or clip); add filtered BC.</li><li>A win = 5+ points over BC on every seed at 20% and 50%.</li></ul></div>
+      <div><h3 class="go">Next</h3><ul><li>Keep IQL's critic, change extraction (DDPG+BC, weight floor or clip); add filtered BC.</li><li>A win = mean 5+ points over BC, every seed ahead, at 20% and 50%.</li></ul></div>
     </div>
   </section>
   </div>

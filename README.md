@@ -34,7 +34,7 @@ BC stays at about 82 from `p` = 0 to 0.5 and reaches 105.4 at `p` = 1. IQL colla
 
 [Full-quality MP4](report/demo/bc_vs_iql_p0.05_seed10000_fall622.mp4)
 
-- **Report:** [report/paper/main.pdf](report/paper/main.pdf) (NeurIPS 2026 style, preprint option)
+- **Report:** [report/paper/main.pdf](report/paper/main.pdf) (AAAI-27 style; a course report, not an AAAI submission)
 - **Poster:** [report/poster/poster.pdf](report/poster/poster.pdf)
 - **Demo:** [BC vs. IQL at `p` = 0.05](report/demo/bc_vs_iql_p0.05_seed10000.mp4), each cell's median-scoring run on evaluation seed 10000 (BC hops for all 1,000 steps; IQL falls after 27)
 - **Numbers:** [report/phase7/prereg_analysis.json](report/phase7/prereg_analysis.json); compute log [report/compute.md](report/compute.md) (70 runs, 3.1 h wall clock, 195 CPU-hours)
